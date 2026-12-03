@@ -29,6 +29,12 @@ jobs:
           # Windows 2022 - per README
           - otp-version: '26' # 21 is "so old", at this moment, we can't find it in latest 100
             os: 'windows-2022'
+          - otp-version: '27'
+            elixir-version: 'v1.17.0'
+            rebar3-version: '3.23'
+            os: 'windows-2022'
+          - otp-version: '28'
+            os: 'windows-2022'
           - otp-version: '29'
             os: 'windows-2022'
           # Windows 2025 - per README
@@ -36,6 +42,17 @@ jobs:
             os: 'windows-2025'
           - otp-version: '29'
             os: 'windows-2025'
+          # Windows 11 Arm64 - runs the x64 OTP installer under emulation
+          - otp-version: '26'
+            os: 'windows-11-arm'
+          - otp-version: '27'
+            elixir-version: 'v1.17.0'
+            rebar3-version: '3.23'
+            os: 'windows-11-arm'
+          - otp-version: '28'
+            os: 'windows-11-arm'
+          - otp-version: '29'
+            os: 'windows-11-arm'
           # Windows latest
           - otp-version: '<26'
             elixir-version: '<1.17'
@@ -43,6 +60,10 @@ jobs:
           - otp-version: '27'
             elixir-version: 'v1.17.0'
             rebar3-version: '3.23'
+            os: 'windows-latest'
+          - otp-version: '28'
+            os: 'windows-latest'
+          - otp-version: '29'
             os: 'windows-latest'
           - otp-version: '26.0'
             elixir-version: 'main'
