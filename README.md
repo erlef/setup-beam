@@ -78,19 +78,32 @@ expect to be considered the latest.
 This list presents the known working version combos between the target operating system
 and Erlang/OTP.
 
-| Operating system | Erlang/OTP | OTP Architecture | Status
-|-                 |-           | -                |-
-| `ubuntu-22.04`   | 24.2 - 29  | x86_64, arm64    | ✅
-| `ubuntu-24.04`   | 24.3 - 29  | x86_64, arm64    | ✅
-| `ubuntu-26.04`   | 26 - 29    | x86_64, arm64    | ✅
-| `windows-2022`   | 21\* - 29  | x86_64, x86      | ✅
-| `windows-2025`   | 21\* - 29  | x86_64, x86      | ✅
-| `macOS-14`       | 25 - 29    | x86_64, arm64    | ✅
-| `macOS-15`       | 25 - 29    | x86_64, arm64    | ✅
-| `macOS-26`       | 25 - 29    | x86_64, arm64    | ✅
+| Operating system                                     | Erlang/OTP | OTP Architecture  | Status
+|------------------------------------------------------|------------|-------------------|----------
+| [`ubuntu-22.04`][ubuntu-22.04]                       | 24.2 - 29  | x86_64, arm64     | ✅
+| [`ubuntu-24.04`][ubuntu-24.04]                       | 24.3 - 29  | x86_64, arm64     | ✅
+| [`ubuntu-26.04`][ubuntu-26.04]                       | 26 - 29    | x86_64, arm64     | ✅
+| [`windows-2022`][windows-2022]                       | 21\* - 29  | x86_64, x86       | ✅
+| `windows-2025`                                       | 21\* - 29  | x86_64, x86       | ✅
+| [`windows-11-arm`][windows-11-arm64]                 | 21\* - 29  | x86_64 (emulated) | untested
+| [`windows-11-vs2026-arm64`][windows-11-vs2026-arm64] | 21\* - 29  | x86_64 (emulated) | untested
+| [`macOS-15`][macOS-15]                               | 25 - 29    | x86_64, arm64     | ✅
+| [`macOS-26`][macOS-26]                               | 25 - 29    | x86_64, arm64     | ✅
+| [`macos-26-intel`][macOS-26]                         | 25 - 29    | x86_64            | untested
 
 **Note** \*: prior to 23, Windows builds are only available for minor versions, e.g. 21.0, 21.3,
 22.0, etc.
+
+The links above point to the runner image readmes [published by GitHub](https://github.com/actions/runner-images/blob/main/README.md):
+
+[ubuntu-26.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2604-Readme.md
+[ubuntu-24.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md
+[ubuntu-22.04]: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Readme.md
+[windows-2022]: https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md
+[windows-11-arm64]: https://github.com/actions/runner-images/blob/main/images/windows/Windows11-Arm64-Readme.md
+[windows-11-vs2026-arm64]: https://github.com/actions/runner-images/blob/main/images/windows/Windows11-VS2026-Arm64-Readme.md
+[macOS-15]: https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md
+[macOS-26]: https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md
 
 ### Compatibility between Erlang/OTP and rebar3
 
@@ -102,20 +115,21 @@ in `erlang/rebar3`.
 Self-hosted runners need to set env. variable `ImageOS` to one of the following, since the action
 uses that to download assets:
 
-| ImageOS            | Operating system
-|-                   |-
-| `ubuntu22`         | `ubuntu-22.04`
-| `ubuntu22-arm64`   | `ubuntu-22.04`
-| `ubuntu24`         | `ubuntu-24.04`
-| `ubuntu24-arm64`   | `ubuntu-24.04`
-| `ubuntu26`         | `ubuntu-26.04`
-| `ubuntu26-arm64`   | `ubuntu-26.04`
-| `win22`            | `windows-2022`
-| `win25`            | `windows-2025`
-| `win25-vs2026`     | `windows-2025`
-| `macos14`          | `macOS-14`
-| `macos15`          | `macOS-15`
-| `macos26`          | `macOS-26`
+| ImageOS              | Operating system
+|----------------------|---------------------------
+| `ubuntu22`           | `ubuntu-22.04`
+| `ubuntu22-arm64`     | `ubuntu-22.04`
+| `ubuntu24`           | `ubuntu-24.04`
+| `ubuntu24-arm64`     | `ubuntu-24.04`
+| `ubuntu26`           | `ubuntu-26.04`
+| `ubuntu26-arm64`     | `ubuntu-26.04`
+| `win22`              | `windows-2022`
+| `win25`              | `windows-2025`
+| `win25-vs2026`       | `windows-2025`
+| `win11-arm64`        | `windows-11-arm`
+| `win11-vs2026-arm64` | `windows-11-vs2026-arm64`
+| `macos15`            | `macOS-15`
+| `macos26`            | `macOS-26`
 
 as per the following example:
 

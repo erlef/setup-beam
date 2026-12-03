@@ -25,11 +25,6 @@ jobs:
       fail-fast: false
       matrix:
         combo:
-          # macOS 14 - per README
-          - otp-version: '25'
-            os: 'macos-14'
-          - otp-version: '29'
-            os: 'macos-14'
           # macOS 15 - per README
           - otp-version: '25'
             os: 'macos-15'
@@ -38,8 +33,17 @@ jobs:
           # macOS 26 - per README
           - otp-version: '25'
             os: 'macos-26'
+          - otp-version: '28'
+            os: 'macos-26'
           - otp-version: '29'
             os: 'macos-26'
+          # macOS 26 Intel (x86_64) - per README
+          - otp-version: '25'
+            os: 'macos-26-intel'
+          - otp-version: '28'
+            os: 'macos-26-intel'
+          - otp-version: '29'
+            os: 'macos-26-intel'
           # macOS latest
           - otp-version: '27'
             elixir-version: 'v1.17.0'

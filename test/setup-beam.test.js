@@ -3,7 +3,7 @@ import http from 'node:http'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { describe, it } from 'node:test'
+import { afterEach, describe, it } from 'node:test'
 import * as csv from 'csv-parse/sync'
 import elixirMatchers from '../matchers/elixir-matchers.json' with { type: 'json' }
 import erlangMatchers from '../matchers/erlang-matchers.json' with { type: 'json' }
@@ -18,8 +18,44 @@ simulateInput('elixir-version', '1.14.2')
 simulateInput('rebar3-version', '3.20')
 simulateInput('install-rebar', 'true')
 simulateInput('install-hex', 'true')
-simulateInput('github-token', process.env.GITHUB_TOKEN)
+if (process.env.GITHUB_TOKEN) {
+  // Passing an undefined token would send "Bearer undefined", which GitHub rejects with 401
+  simulateInput('github-token', process.env.GITHUB_TOKEN)
+}
 simulateInput('hexpm-mirrors', 'https://builds.hex.pm', { multiline: true })
+
+// The action reads these from a GitHub runner; provide the same values when running locally
+if (!process.env.RUNNER_ARCH) {
+  process.env.RUNNER_ARCH = 'X64'
+}
+if (!process.env.ImageOS && process.platform === 'linux') {
+  process.env.ImageOS = 'ubuntu24'
+}
+if (!process.env.RUNNER_TOOL_CACHE) {
+  process.env.RUNNER_TOOL_CACHE = path.join(
+    os.tmpdir(),
+    'setup-beam-test-tool-cache',
+  )
+}
+if (!process.env.RUNNER_TEMP) {
+  process.env.RUNNER_TEMP = path.join(os.tmpdir(), 'setup-beam-test-temp')
+}
+
+// Restore inputs and runner variables after every test, even when a test throws midway,
+// so that one failure cannot leak state (e.g. version-type=strict) into later tests
+const isTrackedEnvKey = (key) =>
+  key.startsWith('INPUT_') || key === 'RUNNER_ARCH' || key === 'ImageOS'
+const envSnapshot = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => isTrackedEnvKey(key)),
+)
+afterEach(() => {
+  for (const key of Object.keys(process.env)) {
+    if (isTrackedEnvKey(key) && !(key in envSnapshot)) {
+      delete process.env[key]
+    }
+  }
+  Object.assign(process.env, envSnapshot)
+})
 
 const { default: setupBeam } = await import('../src/setup-beam.js')
 
@@ -621,6 +657,21 @@ describe('.getRunnerOSVersion(_)', () => {
     process.env.ImageOS = previousImageOS
   })
 
+  it('maps Windows ARM64 ImageOS values to their container', async () => {
+    const previousImageOS = process.env.ImageOS
+
+    process.env.ImageOS = 'win11-arm64'
+    assert.strictEqual(setupBeam.getRunnerOSVersion(), 'windows-11-arm')
+
+    process.env.ImageOS = 'win11-vs2026-arm64'
+    assert.strictEqual(
+      setupBeam.getRunnerOSVersion(),
+      'windows-11-vs2026-arm64',
+    )
+
+    process.env.ImageOS = previousImageOS
+  })
+
   it('throws for genuinely unknown ImageOS values', async () => {
     const previousImageOS = process.env.ImageOS
 
@@ -643,12 +694,12 @@ describe('.getOTPVersion(_) - Elixir', () => {
 
   if (process.platform === 'linux') {
     it('returns the expected value', async () => {
+      // Pin the patch-level expectation to a range: newer 1.18.x releases are published over time
       spec = '1.18.x'
       otpVersion = 'OTP-27'
-      expected = 'v1.18.4-otp-27'
       await setupBeam.installOTP(otpVersion)
       got = await setupBeam.getElixirVersion(spec, otpVersion)
-      assert.deepStrictEqual(got, expected)
+      assert.match(got, /^v1\.18\.\d+-otp-27$/)
 
       spec = '1.18.2'
       otpVersion = 'OTP-27'

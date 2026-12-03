@@ -662,7 +662,6 @@ function getRunnerOSVersion() {
   // Not considered, at the moment (though it might be easy to adapt to...):
   // - ubuntu-slim
   // - all macOS intel, large, and xlarge variants
-  // - all win arm variants
   const ImageOSToContainer = {
     ubuntu22: 'ubuntu-22.04',
     'ubuntu22-arm64': 'ubuntu-22.04',
@@ -673,7 +672,8 @@ function getRunnerOSVersion() {
     win22: 'windows-2022',
     win25: 'windows-2025',
     'win25-vs2026': 'windows-2025',
-    macos14: 'macOS-14',
+    'win11-arm64': 'windows-11-arm',
+    'win11-vs2026-arm64': 'windows-11-vs2026-arm64',
     macos15: 'macOS-15',
     macos26: 'macOS-26',
   }
@@ -681,6 +681,7 @@ function getRunnerOSVersion() {
     ubuntu18: 'ubuntu-18.04',
     ubuntu20: 'ubuntu-20.04',
     win19: 'windows-2019',
+    macos14: 'macOS-14',
     macos13: 'macOS-13',
   }
   const containerFromEnvImageOS = ImageOSToContainer[process.env.ImageOS]
