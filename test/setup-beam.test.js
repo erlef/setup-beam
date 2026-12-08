@@ -701,6 +701,56 @@ describe('.getOTPVersion(_) - Elixir', () => {
   }
 })
 
+describe('.getElixirVersionFromSpec(_)', () => {
+  // As listed in builds.txt while 1.21 had only a release candidate: v1.20 and
+  // v1.21 are the tips of the maintenance branches, not releases
+  const versions = {}
+  ;['1.20', '1.20.4', '1.20.5', '1.21', '1.21.0-rc.0', 'main'].forEach(
+    (version) => (versions[version] = version),
+  )
+
+  it('resolves a range to the latest stable release, not a branch build', () => {
+    assert.deepStrictEqual(
+      setupBeam.getElixirVersionFromSpec('> 0', versions),
+      '1.20.5',
+    )
+    assert.deepStrictEqual(
+      setupBeam.getElixirVersionFromSpec('1.x', versions),
+      '1.20.5',
+    )
+    assert.deepStrictEqual(
+      setupBeam.getElixirVersionFromSpec('1.20', versions),
+      '1.20.5',
+    )
+    assert.deepStrictEqual(
+      setupBeam.getElixirVersionFromSpec('1.21', versions),
+      null,
+    )
+  })
+
+  it('still picks a branch build, a release candidate or main when asked for', () => {
+    const before = simulateInput('version-type', 'strict')
+    assert.deepStrictEqual(
+      setupBeam.getElixirVersionFromSpec('1.21', versions),
+      '1.21',
+    )
+    assert.deepStrictEqual(
+      setupBeam.getElixirVersionFromSpec('1.21.0-rc.0', versions),
+      '1.21.0-rc.0',
+    )
+    simulateInput('version-type', before)
+
+    assert.deepStrictEqual(
+      setupBeam.getElixirVersionFromSpec('main', versions),
+      'main',
+    )
+    assert.deepStrictEqual(
+      setupBeam.getElixirVersionFromSpec('latest', versions),
+      '1.21',
+    )
+  })
+})
+
 describe('.getOTPVersion(_) - Gleam', () => {
   let got
   let expected

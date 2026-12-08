@@ -247,8 +247,7 @@ async function getElixirVersion(exSpec0) {
   const [otpVersionsForElixirMap, elixirVersions, originListing, hexMirrors] =
     await getElixirVersions()
   const spec = exSpec0.replace(otpSuffix, '')
-  const versions = elixirVersions
-  const elixirVersionFromSpec = getVersionFromSpec(spec, versions)
+  const elixirVersionFromSpec = getElixirVersionFromSpec(spec, elixirVersions)
 
   if (elixirVersionFromSpec === null) {
     throw new Error(
@@ -292,6 +291,25 @@ async function getElixirVersion(exSpec0) {
   }
 
   return maybePrependWithV(elixirVersionForDownload)
+}
+
+// builds.txt also lists the tip of each maintenance branch, as vX.Y (v1.21),
+// next to the tagged releases (v1.21.0-rc.0, v1.20.5). A branch build is not a
+// release, so only a strict version picks one; a range would otherwise read
+// v1.21 as 1.21.0 and pick it over the latest stable release.
+function getElixirVersionFromSpec(spec, versions) {
+  let candidates = versions
+  if (!isStrictVersion() && spec !== 'latest') {
+    candidates = Object.fromEntries(
+      Object.entries(versions).filter(([v]) => !isElixirBranchBuild(v)),
+    )
+  }
+
+  return getVersionFromSpec(spec, candidates)
+}
+
+function isElixirBranchBuild(ver) {
+  return /^\d+\.\d+$/.test(ver)
 }
 
 async function getGleamVersion(gleamSpec0) {
@@ -1303,6 +1321,7 @@ function debugLoggingEnabled() {
 export default {
   get,
   getElixirVersion,
+  getElixirVersionFromSpec,
   getGleamVersion,
   getOTPVersion,
   getRebar3Version,
